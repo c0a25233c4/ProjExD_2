@@ -14,7 +14,10 @@ DELTA = {
     pg.K_RIGHT: (+5, 0)
     }
 
-def check_bound(obj_rct):
+def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
+    """
+    オブジェクトが画面内に収まっているかを判定する
+    """
     yoko, tate = True, True
 
     if obj_rct.left < 0 or WIDTH < obj_rct.right:
