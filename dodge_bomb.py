@@ -54,16 +54,24 @@ def main():
         old_rct = kk_rct.copy()
         kk_rct.move_ip(sum_mv)
         bb_rct.move_ip(vx, vy)
+
         if not all(check_bound(kk_rct)):
             kk_rct = old_rct
+            
         yoko, tate = check_bound(bb_rct)
 
         if not yoko:
             vx *= -1
+
         if not tate:
             vy *= -1
+
         screen.blit(bb_img, bb_rct)
         screen.blit(kk_img, kk_rct)
+
+        if kk_rct.colliderect(bb_rct):
+            return
+        
         pg.display.update()
         tmr += 1
         clock.tick(50)
