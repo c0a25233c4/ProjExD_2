@@ -101,6 +101,23 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
 
     return kk_imgs
 
+def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    爆弾がこうかとんを追いかけるための速度ベクトルを計算する
+    """
+    dx = dst.centerx - org.centerx
+    dy = dst.centery - org.centery
+
+    norm = (dx**2 + dy**2)**0.5
+
+    if norm < 500:
+        return current_xy
+
+    vx = dx / norm * (50**0.5)
+    vy = dy / norm * (50**0.5)
+
+    return vx, vy
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -149,7 +166,8 @@ def main():
         kk_img = kk_imgs[tuple(sum_mv)]
         # 画像変更後も位置を維持する
         kk_rct = kk_img.get_rect(center=kk_rct.center)
-        bb_rct.move_ip(vx, vy)
+        # 爆弾の追従方向を計算
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
 
         # 時間に応じた爆弾の状態変化
         idx = min(tmr // 500, 9)
@@ -157,6 +175,13 @@ def main():
         avy = vy * bb_accs[idx]
 
         bb_img = bb_imgs[idx]
+
+        # 加速度を適用
+        avx = vx * bb_accs[idx]
+        avy = vy * bb_accs[idx]
+
+        # 爆弾を移動
+        bb_rct.move_ip(avx, avy)
 
         # 爆弾のサイズ変更（中心位置は維持）
         center = bb_rct.center
