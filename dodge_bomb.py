@@ -13,6 +13,16 @@ DELTA = {
     pg.K_RIGHT: (+5, 0)
     }
 
+def check_bound(obj_rct):
+    yoko, tate = True, True
+
+    if obj_rct.left < 0 or WIDTH < obj_rct.right:
+        yoko = False
+
+    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
+        tate = False
+
+    return yoko, tate
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -41,8 +51,17 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += DELTA[key][0]
                 sum_mv[1] += DELTA[key][1]
+        old_rct = kk_rct.copy()
         kk_rct.move_ip(sum_mv)
         bb_rct.move_ip(vx, vy)
+        if not all(check_bound(kk_rct)):
+            kk_rct = old_rct
+        yoko, tate = check_bound(bb_rct)
+
+        if not yoko:
+            vx *= -1
+        if not tate:
+            vy *= -1
         screen.blit(bb_img, bb_rct)
         screen.blit(kk_img, kk_rct)
         pg.display.update()
